@@ -1,0 +1,17 @@
+services:
+  voxlive:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: file:/data/voxlive.db
+      PORT: 3000
+      NODE_ENV: production
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
+    volumes:
+      - voxlive-data:/data
+      - voxlive-uploads:/app/uploads
+volumes:
+  voxlive-data:
+  voxlive-uploads:

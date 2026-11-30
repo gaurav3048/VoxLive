@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url = env("DATABASE_URL")
+}
+
+model Message {
+  id              String   @id @default(cuid())
+  publicId        String   @unique
+  editTokenHash   String
+  language        String
+  audioPath       String?
+  expiresAt       DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  versions        MessageVersion[]
+  translations    Translation[]
+  subscriptions   RecipientSubscription[]
+}
+model MessageVersion {
+  id          String   @id @default(cuid())
+  messageId   String
+  message     Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  number      Int
+  transcript  String
+  metadata    String
+  changeNote  String?
+  confirmedAt DateTime @default(now())
+  @@unique([messageId, number])
+}
+model Translation {
+  id        String   @id @default(cuid())
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  language  String
+  version   Int      @default(1)
+  content   String
+  source    String
+  createdAt DateTime @default(now())
+  @@unique([messageId, version, language])
+}
+model RecipientSubscription {
+  id        String   @id @default(cuid())
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  clientId  String
+  acknowledgedVersion Int @default(0)
+  createdAt DateTime @default(now())
+  @@unique([messageId, clientId])
+}
